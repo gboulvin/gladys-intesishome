@@ -4,176 +4,517 @@
   "name": "IntesisHome",
   "description": {
     "en": "Intesis air conditioners on the IntesisHome cloud: mode, setpoint, fan",
-    "fr": "Intégration IntesisHome pour Gladys Assistant.",
-    "de": "IntesisHome-Integration für Gladys Assistant.",
-    "es": "Integración de IntesisHome para Gladys Assistant."
+    "fr": "Climatiseurs Intesis via le cloud IntesisHome : mode, consigne, ventilation",
+    "de": "Intesis-Klimaanlagen über die IntesisHome-Cloud: Modus, Solltemperatur, Lüfter",
+    "es": "Aires Intesis en la nube IntesisHome: modo, consigna y ventilador"
   },
   "version": "1.0.0",
   "docker_image": "ghcr.io/gboulvin/gladys-intesishome:1.0.0",
   "gladys_version": ">=5.1.0",
   "cover_image": "https://raw.githubusercontent.com/gboulvin/gladys-intesishome/main/cover.png",
   "categories": ["climate"],
-  "transports": ["local", "cloud"],
+  "transports": ["cloud"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
-      "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+      "label": {
+        "en": "Getting started",
+        "fr": "Pour commencer",
+        "de": "Erste Schritte",
+        "es": "Primeros pasos"
       },
-      "links": [
-        {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
-        }
-      ]
+      "description": {
+        "en": "Enter the account you use in the IntesisHome app, then scan for devices: each air conditioner of the account is offered.",
+        "fr": "Saisissez le compte utilisé dans l'application IntesisHome, puis lancez la recherche d'appareils : chaque climatiseur du compte est proposé.",
+        "de": "Geben Sie das Konto der IntesisHome-App ein und suchen Sie dann nach Geräten: Jede Klimaanlage des Kontos wird angeboten.",
+        "es": "Introduzca la cuenta de la aplicación IntesisHome y busque dispositivos: se ofrece cada aire acondicionado de la cuenta."
+      }
     },
     {
-      "key": "latitude",
-      "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
+      "key": "username",
+      "type": "string",
+      "label": {
+        "en": "IntesisHome username",
+        "fr": "Identifiant IntesisHome",
+        "de": "IntesisHome-Benutzername",
+        "es": "Usuario de IntesisHome"
       },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
-      "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
+      "description": {
+        "en": "The username of your IntesisHome account.",
+        "fr": "L'identifiant de votre compte IntesisHome.",
+        "de": "Der Benutzername Ihres IntesisHome-Kontos.",
+        "es": "El usuario de su cuenta IntesisHome."
+      },
+      "placeholder": {
+        "en": "e.g. name@example.com",
+        "fr": "ex. nom@exemple.fr",
+        "de": "z. B. name@beispiel.de",
+        "es": "p. ej. nombre@ejemplo.es"
+      },
+      "required": true
     },
     {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
-      "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
+      "key": "password",
+      "type": "secret",
+      "label": {
+        "en": "Password",
+        "fr": "Mot de passe",
+        "de": "Passwort",
+        "es": "Contraseña"
       },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
-    },
-    {
-      "key": "unit",
-      "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
-      "required": false,
-      "default": "celsius",
-      "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
-      ]
+      "description": {
+        "en": "The password of your IntesisHome account.",
+        "fr": "Le mot de passe de votre compte IntesisHome.",
+        "de": "Das Passwort Ihres IntesisHome-Kontos.",
+        "es": "La contraseña de su cuenta IntesisHome."
+      },
+      "required": true
     },
     {
       "key": "poll_frequency",
       "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
+      "label": {
+        "en": "Refresh interval (s)",
+        "fr": "Intervalle de rafraîchissement (s)",
+        "de": "Aktualisierungsintervall (s)",
+        "es": "Intervalo de actualización (s)"
+      },
       "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
+        "en": "How often the cloud is read, in seconds (one minute minimum).",
+        "fr": "Fréquence de lecture du cloud, en secondes (une minute minimum).",
+        "de": "Wie oft die Cloud gelesen wird, in Sekunden (mindestens eine Minute).",
+        "es": "Frecuencia de lectura de la nube, en segundos (mínimo un minuto)."
       },
       "required": false,
-      "default": 300,
+      "default": 120,
       "min": 60,
       "max": 3600
     }
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
+      "key": "test_connection",
+      "label": {
+        "en": "Test the connection",
+        "fr": "Tester la connexion",
+        "de": "Verbindung testen",
+        "es": "Probar la conexión"
+      },
       "timeout_seconds": 30
-    },
-    {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ]
     }
   ],
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "key": "ac_state_changed",
+      "label": {
+        "en": "Air conditioner changed",
+        "fr": "Climatiseur modifié",
+        "de": "Klimaanlage geändert",
+        "es": "Aire acondicionado modificado"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "An air conditioner was switched on or off, or changed mode.",
+        "fr": "Un climatiseur a été allumé, éteint ou a changé de mode.",
+        "de": "Eine Klimaanlage wurde ein- oder ausgeschaltet oder wechselte den Modus.",
+        "es": "Un aire acondicionado se encendió, apagó o cambió de modo."
       },
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
+          "label": {
+            "en": "Air conditioner",
+            "fr": "Climatiseur",
+            "de": "Klimaanlage",
+            "es": "Aire acondicionado"
+          }
         },
         {
-          "key": "target",
-          "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
+          "key": "power",
+          "type": "select",
+          "label": {
+            "en": "Power",
+            "fr": "Alimentation",
+            "de": "Betrieb",
+            "es": "Encendido"
+          },
           "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
+            {
+              "value": "on",
+              "label": {
+                "en": "On",
+                "fr": "Allumé",
+                "de": "Ein",
+                "es": "Encendido"
+              }
+            },
+            {
+              "value": "off",
+              "label": {
+                "en": "Off",
+                "fr": "Éteint",
+                "de": "Aus",
+                "es": "Apagado"
+              }
+            }
+          ]
+        },
+        {
+          "key": "mode",
+          "type": "multi_select",
+          "label": {
+            "en": "Mode",
+            "fr": "Mode",
+            "de": "Modus",
+            "es": "Modo"
+          },
+          "options": [
+            {
+              "value": "auto",
+              "label": {
+                "en": "Auto",
+                "fr": "Auto",
+                "de": "Auto",
+                "es": "Auto"
+              }
+            },
+            {
+              "value": "cool",
+              "label": {
+                "en": "Cool",
+                "fr": "Froid",
+                "de": "Kühlen",
+                "es": "Frío"
+              }
+            },
+            {
+              "value": "heat",
+              "label": {
+                "en": "Heat",
+                "fr": "Chaud",
+                "de": "Heizen",
+                "es": "Calor"
+              }
+            },
+            {
+              "value": "dry",
+              "label": {
+                "en": "Dry",
+                "fr": "Déshumidification",
+                "de": "Entfeuchten",
+                "es": "Seco"
+              }
+            },
+            {
+              "value": "fan",
+              "label": {
+                "en": "Fan",
+                "fr": "Ventilation",
+                "de": "Lüften",
+                "es": "Ventilador"
+              }
+            }
           ]
         }
       ],
       "variables": [
         {
-          "key": "target",
+          "key": "name",
           "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "label": {
+            "en": "Unit name",
+            "fr": "Nom du climatiseur",
+            "de": "Name der Klimaanlage",
+            "es": "Nombre del aire"
+          }
+        },
+        {
+          "key": "power",
+          "type": "string",
+          "label": {
+            "en": "Power",
+            "fr": "Alimentation",
+            "de": "Betrieb",
+            "es": "Encendido"
+          }
+        },
+        {
+          "key": "mode",
+          "type": "string",
+          "label": {
+            "en": "Mode",
+            "fr": "Mode",
+            "de": "Modus",
+            "es": "Modo"
+          }
+        },
+        {
+          "key": "setpoint",
+          "type": "number",
+          "label": {
+            "en": "Setpoint (°C)",
+            "fr": "Consigne (°C)",
+            "de": "Solltemperatur (°C)",
+            "es": "Consigna (°C)"
+          }
+        }
+      ]
+    },
+    {
+      "key": "ac_unreachable",
+      "label": {
+        "en": "Air conditioner offline",
+        "fr": "Climatiseur hors ligne",
+        "de": "Klimaanlage offline",
+        "es": "Aire acondicionado sin conexión"
+      },
+      "description": {
+        "en": "The cloud no longer receives data from an air conditioner.",
+        "fr": "Le cloud ne reçoit plus de données d'un climatiseur.",
+        "de": "Die Cloud erhält keine Daten mehr von einer Klimaanlage.",
+        "es": "La nube ya no recibe datos de un aire acondicionado."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Air conditioner",
+            "fr": "Climatiseur",
+            "de": "Klimaanlage",
+            "es": "Aire acondicionado"
+          }
+        }
+      ],
+      "variables": [
+        {
+          "key": "name",
+          "type": "string",
+          "label": {
+            "en": "Unit name",
+            "fr": "Nom du climatiseur",
+            "de": "Name der Klimaanlage",
+            "es": "Nombre del aire"
+          }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+      "key": "set_mode",
+      "label": {
+        "en": "Set the mode",
+        "fr": "Régler le mode",
+        "de": "Modus einstellen",
+        "es": "Ajustar el modo"
       },
-      "timeout_seconds": 15,
+      "description": {
+        "en": "Switch an air conditioner off or set its mode (it is switched on).",
+        "fr": "Éteint un climatiseur ou règle son mode (il est allumé).",
+        "de": "Schaltet eine Klimaanlage aus oder stellt den Modus ein (sie wird eingeschaltet).",
+        "es": "Apaga un aire acondicionado o ajusta su modo (se enciende)."
+      },
+      "timeout_seconds": 30,
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
+          "label": {
+            "en": "Air conditioner",
+            "fr": "Climatiseur",
+            "de": "Klimaanlage",
+            "es": "Aire acondicionado"
+          },
           "required": true
+        },
+        {
+          "key": "mode",
+          "type": "select",
+          "required": true,
+          "label": {
+            "en": "Mode",
+            "fr": "Mode",
+            "de": "Modus",
+            "es": "Modo"
+          },
+          "options": [
+            {
+              "value": "off",
+              "label": {
+                "en": "Off",
+                "fr": "Éteint",
+                "de": "Aus",
+                "es": "Apagado"
+              }
+            },
+            {
+              "value": "auto",
+              "label": {
+                "en": "Auto",
+                "fr": "Auto",
+                "de": "Auto",
+                "es": "Auto"
+              }
+            },
+            {
+              "value": "cool",
+              "label": {
+                "en": "Cool",
+                "fr": "Froid",
+                "de": "Kühlen",
+                "es": "Frío"
+              }
+            },
+            {
+              "value": "heat",
+              "label": {
+                "en": "Heat",
+                "fr": "Chaud",
+                "de": "Heizen",
+                "es": "Calor"
+              }
+            },
+            {
+              "value": "dry",
+              "label": {
+                "en": "Dry",
+                "fr": "Déshumidification",
+                "de": "Entfeuchten",
+                "es": "Seco"
+              }
+            },
+            {
+              "value": "fan",
+              "label": {
+                "en": "Fan",
+                "fr": "Ventilation",
+                "de": "Lüften",
+                "es": "Ventilador"
+              }
+            }
+          ]
         }
       ],
       "outputs": [
         {
-          "key": "signalled",
-          "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "key": "mode",
+          "type": "string",
+          "label": {
+            "en": "Mode applied",
+            "fr": "Mode appliqué",
+            "de": "Angewendeter Modus",
+            "es": "Modo aplicado"
+          }
+        }
+      ]
+    },
+    {
+      "key": "set_temperature",
+      "label": {
+        "en": "Set the temperature",
+        "fr": "Régler la consigne",
+        "de": "Solltemperatur einstellen",
+        "es": "Ajustar la consigna"
+      },
+      "description": {
+        "en": "Set the target temperature of an air conditioner.",
+        "fr": "Règle la température de consigne d'un climatiseur.",
+        "de": "Stellt die Solltemperatur einer Klimaanlage ein.",
+        "es": "Ajusta la temperatura de consigna de un aire acondicionado."
+      },
+      "timeout_seconds": 30,
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Air conditioner",
+            "fr": "Climatiseur",
+            "de": "Klimaanlage",
+            "es": "Aire acondicionado"
+          },
+          "required": true
+        },
+        {
+          "key": "temperature",
+          "type": "number",
+          "required": true,
+          "default": 21,
+          "min": 10,
+          "max": 35,
+          "label": {
+            "en": "Temperature (°C)",
+            "fr": "Température (°C)",
+            "de": "Temperatur (°C)",
+            "es": "Temperatura (°C)"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "key": "setpoint",
+          "type": "number",
+          "label": {
+            "en": "Setpoint (°C)",
+            "fr": "Consigne (°C)",
+            "de": "Solltemperatur (°C)",
+            "es": "Consigna (°C)"
+          }
+        }
+      ]
+    },
+    {
+      "key": "refresh_units",
+      "label": {
+        "en": "Refresh the air conditioners",
+        "fr": "Rafraîchir les climatiseurs",
+        "de": "Klimaanlagen aktualisieren",
+        "es": "Actualizar los aires acondicionados"
+      },
+      "description": {
+        "en": "Read the IntesisHome cloud now.",
+        "fr": "Lit le cloud IntesisHome immédiatement.",
+        "de": "Liest die IntesisHome-Cloud sofort.",
+        "es": "Lee la nube IntesisHome de inmediato."
+      },
+      "timeout_seconds": 30,
+      "outputs": [
+        {
+          "key": "units",
+          "type": "number",
+          "label": {
+            "en": "Units found",
+            "fr": "Climatiseurs trouvés",
+            "de": "Gefundene Geräte",
+            "es": "Aires encontrados"
+          }
         }
       ]
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
-      "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+      "key": "ac_overview",
+      "label": {
+        "en": "Air conditioners",
+        "fr": "Climatiseurs",
+        "de": "Klimaanlagen",
+        "es": "Aires acondicionados"
       },
-      "icon": "activity",
-      "action_timeout_seconds": 15
+      "description": {
+        "en": "Room temperature, setpoint and state of your air conditioners.",
+        "fr": "Température, consigne et état de vos climatiseurs.",
+        "de": "Raumtemperatur, Solltemperatur und Zustand Ihrer Klimaanlagen.",
+        "es": "Temperatura, consigna y estado de sus aires acondicionados."
+      },
+      "icon": "wind",
+      "action_timeout_seconds": 30
     }
   ]
 }

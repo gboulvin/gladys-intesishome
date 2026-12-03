@@ -2,7 +2,7 @@
 
 Intesis air conditioners on the IntesisHome cloud: mode, setpoint, fan
 
-_Intégration IntesisHome pour Gladys Assistant._
+_Climatiseurs Intesis via le cloud IntesisHome._
 
 An external integration for [Gladys Assistant](https://gladysassistant.com), built with the official SDK [`@gladysassistant/integration-sdk`](https://github.com/GladysAssistant/integration-sdk-js) (`^0.16.1`), from the [official JavaScript template](https://github.com/GladysAssistant/integration-template-js).
 
