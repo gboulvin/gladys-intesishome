@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-03
+
 ### Added
 
 - IntesisHome cloud client: air conditioners of the account are discovered as Gladys devices (power, mode, setpoint, fan speed, room temperature), polled and controllable.
@@ -25,4 +27,5 @@ the notes of the version's GitHub Release.
 
 - The template demo devices, the Open-Meteo weather example and their manifest entries.
 
-[Unreleased]: https://github.com/gboulvin/gladys-intesishome/commits/main
+[Unreleased]: https://github.com/gboulvin/gladys-intesishome/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/gboulvin/gladys-intesishome/releases/tag/v1.1.0
