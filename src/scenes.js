@@ -1,41 +1,65 @@
 // -----------------------------------------------------------------------------
-// Scene actions (SDK v0.14+, Gladys 5.1+).
+// Scene actions (SDK v0.14+, Gladys 5.1+), declared in the manifest
+// `scene_actions` and registered per key by index.js.
 //
-// A scene action is an OPERATION a scene author places in a scene, with
-// parameters and a result: "identify this device", "take a snapshot", "clean
-// these rooms". Each one is declared in the manifest `scene_actions` field
-// (key, label, `fields` in the config_schema grammar, scalar `outputs`) and
-// handled here, keyed by that same `key`; index.js registers every entry with
-// `gladys.onSceneAction(key, ...)`.
-//
-// Scene TRIGGERS are the other direction ("this happened"): they are fired by
-// the device that observes the event, see src/devices/motionSensor.js.
-//
-// The rules that matter:
-//   - `fields` arrive RESOLVED: scene variables substituted, defaults applied,
-//     validated by the core; a `"source": "devices"` field is the chosen
-//     device external_id;
-//   - resolve an object of the declared `outputs` (scalars only), readable by
-//     the following actions of the scene, or `undefined` for none. Keys not
-//     declared in the manifest are dropped by the core;
-//   - throwing fails THIS action only: the scene logs it and continues. A
-//     scene action is never a condition: return an output and let the scene
-//     author gate on it;
-//   - never fire a scene event as a consequence of a received action: a scene
-//     bound to that event would loop through the integration.
+//   - `fields` arrive RESOLVED (variables substituted, defaults applied); a
+//     `"source": "devices"` field is the chosen device external_id;
+//   - resolve an object of the declared scalar `outputs`;
+//   - throwing fails THIS action only, the scene continues;
+//   - never fire a scene event as a consequence of an action (loop risk): the
+//     commands below update the memory of the unit, so the next poll does not
+//     report them as an external change.
 // -----------------------------------------------------------------------------
 
 import { createLogger } from '@gladysassistant/integration-sdk';
-import { signalDevice } from './devices/index.js';
+import { FEATURE, MODE_NAMES, findUnit, sendCommand, sync } from './devices/airConditioner.js';
 
 const logger = createLogger({ name: 'scenes' });
 
+const MODE_VALUES = Object.fromEntries(
+  Object.entries(MODE_NAMES).map(([v, name]) => [name, Number(v)]),
+);
+
+async function unitOf(gladys, externalId) {
+  let unit = findUnit(gladys, externalId);
+  if (!unit) {
+    await sync(gladys, { force: true });
+    unit = findUnit(gladys, externalId);
+  }
+  if (!unit) {
+    throw new Error(`Unknown air conditioner ${externalId}`);
+  }
+  return unit;
+}
+
 export const SCENE_ACTIONS = {
-  // The ack is awaited under the action's `timeout_seconds` (15 s in the
-  // manifest), counted from the moment the scene reaches the action.
-  async identify_device(gladys, { fields, config }) {
-    logger.info(`Scene action identify_device <- ${fields.device}`);
-    const signalled = await signalDevice(gladys, fields.device, config);
-    return { signalled };
+  // `mode` is one of off, auto, cool, heat, dry, fan.
+  async set_mode(gladys, { fields }) {
+    logger.info(`Scene action set_mode <- ${fields.mode}`);
+    const unit = await unitOf(gladys, fields.device);
+    if (fields.mode === 'off') {
+      await sendCommand(gladys, unit, FEATURE.POWER, 0);
+    } else {
+      if (!(fields.mode in MODE_VALUES)) {
+        throw new Error(`Unknown mode ${fields.mode}`);
+      }
+      await sendCommand(gladys, unit, FEATURE.MODE, MODE_VALUES[fields.mode]);
+      await sendCommand(gladys, unit, FEATURE.POWER, 1);
+    }
+    return { mode: fields.mode };
+  },
+
+  async set_temperature(gladys, { fields }) {
+    logger.info('Scene action set_temperature');
+    const unit = await unitOf(gladys, fields.device);
+    const setpoint = await sendCommand(gladys, unit, FEATURE.SETPOINT, Number(fields.temperature));
+    return { setpoint };
+  },
+
+  // Re-read the cloud now, outside the regular poll.
+  async refresh_units(gladys) {
+    logger.info('Scene action refresh_units');
+    const units = await sync(gladys, { force: true });
+    return { units: units.length };
   },
 };
