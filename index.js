@@ -7,7 +7,7 @@
 // -----------------------------------------------------------------------------
 
 import { GladysIntegration, logger } from '@gladysassistant/integration-sdk';
-import { normalizeConfig } from './src/config.js';
+import { normalizeConfig, readConfig } from './src/config.js';
 import { buildDiscoveredDevices, createPoller, setDeviceValue } from './src/devices/index.js';
 import { configureFleet, sync } from './src/devices/airConditioner.js';
 import { CONNECTION_LOST, msg } from './src/messages.js';
@@ -105,11 +105,15 @@ async function initialSync() {
   refreshWidgets(gladys);
 }
 
-gladys.on('connected', async () => {
-  config = normalizeConfig(await gladys.getConfig());
+// Nobody awaits this listener: an error escaping it would stop the container.
+const onConnected = async () => {
+  config = await readConfig(gladys);
   configureFleet(config);
   await initialSync();
-});
+};
+gladys.on('connected', () =>
+  onConnected().catch((err) => logger.error(`Start failed: ${err.message}`)),
+);
 
 gladys.handleShutdown((signal) => {
   logger.info(`Received ${signal} -> graceful shutdown`);
